@@ -17,7 +17,7 @@ import {
   Phone,
   Camera,
   PlayCircle,
-  ShoppingBag,
+  ShoppingCart,
   X,
   Plus,
   Minus,
@@ -36,6 +36,7 @@ import {
   Eye,
   ShieldCheck,
   MessageSquare,
+  Trash2,
 } from 'lucide-react';
 
 const FALLBACK_CAKE_IMAGE =
@@ -69,6 +70,7 @@ export default function HomePage() {
     setAppliedOffer,
     addItem,
     updateQty,
+    clearCart,
     cartCount,
     cartSubtotal,
     discountAmount,
@@ -230,7 +232,7 @@ export default function HomePage() {
 
   return (
     <AppShell>
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-10">
+      <main className="animate-main-reveal max-w-7xl mx-auto px-4 sm:px-6 pt-5 sm:pt-8 space-y-10">
         {/* HERO SECTION */}
         {!user ? (
           <section className="rounded-[2rem] bg-gradient-to-br from-[#1C1613] via-[#15110F] to-[#0D0A09] text-[#F8F3EC] p-6 sm:p-10 shadow-2xl shadow-stone-950/20 border border-[#2F2621] relative overflow-hidden">
@@ -422,7 +424,7 @@ export default function HomePage() {
                   href="/checkout"
                   className="btn-tactile btn-shine px-3.5 py-1.5 rounded-full bg-[#C89236] text-[#110E0D] font-extrabold inline-flex items-center gap-1.5"
                 >
-                  <ShoppingBag className="w-3.5 h-3.5" /> Checkout ({cartCount})
+                  <ShoppingCart className="w-3.5 h-3.5" strokeWidth={2.2} /> Checkout ({cartCount})
                 </Link>
               )}
             </div>
@@ -747,8 +749,13 @@ export default function HomePage() {
                   >
                     <div
                       onClick={() => setQuickViewCake(cake)}
-                      className="relative h-56 overflow-hidden bg-[#F2EAE0] dark:bg-[#221C19] cursor-pointer"
+                      className="card-sheen relative h-56 overflow-hidden bg-[#F2EAE0] dark:bg-[#221C19] cursor-pointer"
                     >
+                      {isJustAdded && (
+                        <span className="animate-pop-badge absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-xl pointer-events-none">
+                          +1 Added!
+                        </span>
+                      )}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={cake.image_url || FALLBACK_CAKE_IMAGE}
@@ -787,7 +794,7 @@ export default function HomePage() {
                           setQuickViewCake(cake);
                         }}
                         aria-label={`Quick view ${cake.name}`}
-                        className="btn-tactile absolute top-3 right-3 p-2 rounded-full bg-black/60 backdrop-blur text-white opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition"
+                        className="btn-tactile absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-black/65 backdrop-blur-md text-white border border-white/15 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition"
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>
@@ -797,7 +804,7 @@ export default function HomePage() {
                           e.stopPropagation();
                           setQuickViewCake(cake);
                         }}
-                        className="btn-tactile absolute bottom-3 right-3 px-2.5 py-1 rounded-xl bg-black/75 hover:bg-black/90 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1"
+                        className="btn-tactile absolute bottom-3 right-3 z-10 px-2.5 py-1 rounded-xl bg-black/75 hover:bg-black/90 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1"
                         title="Read reviews for this cake"
                       >
                         <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
@@ -830,6 +837,9 @@ export default function HomePage() {
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {(cake.weight_options || []).map((opt, wIdx) => {
                           const tierPrice = opt.price ?? Math.round(cake.price * opt.multiplier);
+                          const inCartThisWeight = cart.some(
+                            (c) => c.id === cake.id && c.weight === opt.label
+                          );
                           return (
                             <button
                               type="button"
@@ -837,12 +847,18 @@ export default function HomePage() {
                               onClick={() =>
                                 setSelectedWeights((prev) => ({ ...prev, [cake.id]: wIdx }))
                               }
-                              className={`btn-tactile px-2.5 py-1 rounded-xl text-[11px] font-bold border ${
+                              className={`btn-tactile inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold border ${
                                 (selectedWeights[cake.id] ?? 0) === wIdx
                                   ? 'border-[#C89236] bg-amber-50 text-[#8B5D14] dark:bg-amber-950/50 dark:border-amber-500/60 dark:text-amber-300 shadow-xs'
                                   : 'border-[#E8DFD3] dark:border-[#2C2420] text-[#6F6259] dark:text-stone-400 hover:border-[#C89236]/50'
                               }`}
                             >
+                              {inCartThisWeight && (
+                                <span
+                                  className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"
+                                  title="In cart"
+                                />
+                              )}
                               {opt.label}
                               {user ? ` · ₹${tierPrice}` : ''}
                             </button>
@@ -1051,14 +1067,24 @@ export default function HomePage() {
       {/* QUICK-VIEW CAKE & PER-ITEM REVIEWS MODAL */}
       {quickViewCake && (
         <div
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
           onClick={() => setQuickViewCake(null)}
         >
           <div
-            className="bg-white dark:bg-[#191513] w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] overflow-hidden shadow-2xl animate-drawer-up max-h-[90vh] overflow-y-auto"
+            className="relative bg-white dark:bg-[#191513] w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] overflow-hidden shadow-2xl animate-drawer-up flex flex-col max-h-[88dvh] sm:max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative h-60 bg-[#F2EAE0] dark:bg-[#221C19]">
+            {/* Always-pinned close button in the top-right corner */}
+            <button
+              type="button"
+              onClick={() => setQuickViewCake(null)}
+              aria-label="Close preview"
+              className="btn-tactile absolute top-3.5 right-3.5 z-30 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-md text-white border border-white/20 shadow-lg"
+            >
+              <X className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+
+            <div className="relative shrink-0 h-48 sm:h-60 bg-[#F2EAE0] dark:bg-[#221C19] overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={quickViewCake.image_url || FALLBACK_CAKE_IMAGE}
@@ -1068,20 +1094,13 @@ export default function HomePage() {
                 }}
                 className="w-full h-full object-cover"
               />
-              <button
-                type="button"
-                onClick={() => setQuickViewCake(null)}
-                aria-label="Close preview"
-                className="btn-tactile absolute top-3 right-3 p-2 rounded-full bg-black/60 text-white"
-              >
-                <X className="w-4 h-4" />
-              </button>
-              <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center gap-1">
+              <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/25 pointer-events-none" />
+              <span className="absolute bottom-3 left-3 z-10 px-3 py-1 rounded-full bg-emerald-600/95 text-white text-[11px] font-bold flex items-center gap-1 shadow-sm">
                 <ShieldCheck className="w-3.5 h-3.5" /> 100% Eggless Homemade
               </span>
             </div>
 
-            <div className="p-6 space-y-4">
+            <div className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-4">
               <div>
                 <p className="text-[11px] font-bold text-[#B47D22] dark:text-[#E2B35B] uppercase tracking-wider">
                   {quickViewCake.category}
@@ -1199,19 +1218,19 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* SWIGGY / ZOMATO STYLE FLOATING CHECKOUT BAR (Pinned cleanly above constant mobile navbar) */}
+      {/* SWIGGY / ZOMATO STYLE FLOATING CHECKOUT + DISCARD CART BAR */}
       {user && cartCount > 0 && (
         <div
           key={cartBumpKey}
           className="fixed bottom-[calc(4.65rem+env(safe-area-inset-bottom))] md:bottom-5 left-3 right-3 md:left-4 md:right-4 z-40 max-w-xl mx-auto animate-cart-bump"
         >
-          <Link
-            href="/checkout"
-            className="btn-tactile btn-shine w-full bg-gradient-to-r from-[#1C1613] to-[#2E241E] dark:from-[#C89236] dark:to-[#E2B35B] text-[#F4D084] dark:text-[#110E0D] rounded-2xl px-4 py-3 sm:p-4 shadow-2xl border border-[#C89236]/50 flex items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="bg-white/15 dark:bg-black/15 p-2 rounded-xl shrink-0">
-                <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
+          <div className="w-full bg-gradient-to-r from-[#1C1613] to-[#2E241E] dark:from-[#C89236] dark:to-[#E2B35B] text-[#F4D084] dark:text-[#110E0D] rounded-2xl px-3.5 py-3 sm:p-4 shadow-2xl border border-[#C89236]/50 flex items-center justify-between gap-2.5">
+            <Link
+              href="/checkout"
+              className="flex items-center gap-3 min-w-0 flex-1"
+            >
+              <div className="w-10 h-10 rounded-xl bg-[#C89236]/20 dark:bg-[#110E0D]/15 border border-[#F4D084]/35 dark:border-[#110E0D]/20 text-[#F4D084] dark:text-[#110E0D] flex items-center justify-center shrink-0 shadow-xs">
+                <ShoppingCart className="w-5 h-5" strokeWidth={2.2} />
               </div>
               <div className="text-left min-w-0">
                 <p className="text-[11px] opacity-90 font-semibold truncate">
@@ -1226,11 +1245,31 @@ export default function HomePage() {
                   )}
                 </p>
               </div>
+            </Link>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  clearCart();
+                  toast.success('Cart discarded');
+                }}
+                aria-label="Discard cart"
+                title="Discard cart"
+                className="btn-tactile inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-white/10 hover:bg-rose-500/80 hover:text-white dark:bg-black/15 dark:hover:bg-rose-600 dark:hover:text-white text-xs font-bold transition"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Discard</span>
+              </button>
+
+              <Link
+                href="/checkout"
+                className="btn-tactile btn-shine inline-flex items-center gap-1.5 font-extrabold text-xs sm:text-sm bg-[#C89236] text-[#110E0D] dark:bg-[#110E0D] dark:text-[#F4D084] px-3.5 py-2 rounded-xl shadow-sm"
+              >
+                Checkout <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-            <span className="inline-flex items-center gap-1.5 font-extrabold text-xs sm:text-sm bg-[#C89236] text-[#110E0D] dark:bg-[#110E0D] dark:text-[#F4D084] px-3.5 py-2 rounded-xl shrink-0 shadow-sm">
-              Checkout <ArrowRight className="w-4 h-4" />
-            </span>
-          </Link>
+          </div>
         </div>
       )}
     </AppShell>

@@ -14,7 +14,7 @@ import {
   ChefHat,
   Menu,
   Package,
-  ShoppingBag,
+  ShoppingCart,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from './CartProvider';
@@ -322,12 +322,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {user && cartCount > 0 && (
               <Link
                 href="/checkout"
-                aria-label="Open Checkout"
-                className="btn-tactile relative p-2.5 rounded-full bg-[#1C1613] dark:bg-[#C89236] text-[#F4D084] dark:text-[#110E0D] shadow-sm"
+                aria-label={`Open cart with ${cartCount} items`}
+                className="btn-tactile inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1C1613] dark:bg-[#C89236] text-[#F4D084] dark:text-[#110E0D] border border-[#C89236]/40 shadow-sm hover:shadow-md"
                 title="Go to Checkout"
               >
-                <ShoppingBag className="w-4 h-4" />
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#BE2E50] text-white text-[10px] font-extrabold flex items-center justify-center">
+                <ShoppingCart className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+                <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#BE2E50] text-white text-[11px] font-extrabold flex items-center justify-center leading-none">
                   {cartCount}
                 </span>
               </Link>
@@ -362,11 +362,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {user && cartCount > 0 && (
             <Link
               href="/checkout"
-              aria-label="Open Checkout"
-              className="btn-tactile relative p-2 rounded-full bg-[#1C1613] dark:bg-[#C89236] text-[#F4D084] dark:text-[#110E0D]"
+              aria-label={`Open cart with ${cartCount} items`}
+              className="btn-tactile inline-flex items-center gap-1.5 px-2.5 h-9 rounded-full bg-[#1C1613] dark:bg-[#C89236] text-[#F4D084] dark:text-[#110E0D] border border-[#C89236]/45 shadow-sm shrink-0"
+              title="Go to Checkout"
             >
-              <ShoppingBag className="w-4 h-4" />
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-[#BE2E50] text-white text-[9px] font-extrabold flex items-center justify-center">
+              <ShoppingCart className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#BE2E50] text-white text-[10px] font-extrabold flex items-center justify-center leading-none">
                 {cartCount}
               </span>
             </Link>

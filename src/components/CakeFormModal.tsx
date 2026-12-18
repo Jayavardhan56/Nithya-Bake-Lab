@@ -221,16 +221,16 @@ export function CakeFormModal({ cake, onClose, onSaved }: CakeFormModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
       onClick={onClose}
     >
       <div
-        className="bg-white dark:bg-[#191513] w-full max-w-xl rounded-t-3xl sm:rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] p-6 space-y-5 max-h-[92vh] overflow-y-auto shadow-2xl animate-drawer-up"
+        className="bg-white dark:bg-[#191513] w-full max-w-xl rounded-t-3xl sm:rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] flex flex-col max-h-[90dvh] overflow-hidden shadow-2xl animate-drawer-up"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-display font-bold text-xl">
+        <div className="flex items-center justify-between gap-3 px-5 sm:px-6 pt-5 pb-3.5 border-b border-[#E8DFD3] dark:border-[#2C2420] shrink-0">
+          <div className="min-w-0">
+            <h3 className="font-display font-bold text-lg sm:text-xl truncate">
               {cake ? 'Edit Cake Details' : 'Add New Cake'}
             </h3>
             <p className="text-xs text-[#6F6259] dark:text-stone-400">
@@ -241,13 +241,16 @@ export function CakeFormModal({ cake, onClose, onSaved }: CakeFormModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="btn-tactile p-2 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800"
+            className="btn-tactile w-9 h-9 flex items-center justify-center rounded-full bg-[#F2EAE0] dark:bg-[#26201D] hover:bg-stone-200 dark:hover:bg-stone-800 shrink-0"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+          onSubmit={handleSubmit}
+          className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 py-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-6 space-y-4"
+        >
           {/* Image Upload & Live Preview */}
           <div className="flex flex-col sm:flex-row gap-4 items-center p-3.5 rounded-2xl bg-[#FBF8F3] dark:bg-[#231D1A] border border-[#E8DFD3] dark:border-[#342B26]">
             <div className="w-24 h-24 rounded-2xl overflow-hidden bg-[#EDE4D8] dark:bg-[#191513] border border-[#E8DFD3] dark:border-[#2C2420] flex items-center justify-center shrink-0">

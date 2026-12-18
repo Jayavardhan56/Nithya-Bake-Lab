@@ -42,6 +42,71 @@
   animation: pageEnter 0.28s ease-out both;
 }
 
+/* Smooth slide-up reveal for main content (applied inside AppShell so fixed nav stays viewport-locked) */
+@keyframes mainReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-main-reveal {
+  animation: mainReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Floating +1 pop badge when item added to cart */
+@keyframes popBadge {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.7);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.08);
+  }
+  80% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.92);
+  }
+}
+
+.animate-pop-badge {
+  animation: popBadge 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Image glossy sheen sweep on hover */
+@layer components {
+  .card-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .card-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.22) 50%,
+      transparent 70%
+    );
+    transform: translateX(-130%);
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .group:hover .card-sheen::after {
+    transform: translateX(130%);
+  }
+}
+
 /* Staggered card entrance */
 @keyframes cardRise {
   0% {
@@ -261,42 +326,46 @@
   animation: badgeShimmer 3.2s linear infinite;
 }
 
-/* Tactile interactive button feel + shine sweep */
-.btn-tactile {
-  position: relative;
-  overflow: hidden;
-  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
-              box-shadow 220ms ease,
-              background-color 200ms ease,
-              border-color 200ms ease,
-              color 200ms ease;
-}
+/* Tactile interactive button feel + shine sweep (layered so utility positioning like absolute/fixed always wins) */
+@layer components {
+  .btn-tactile {
+    position: relative;
+    overflow: hidden;
+    transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 220ms ease,
+                background-color 200ms ease,
+                border-color 200ms ease,
+                color 200ms ease;
+  }
 
-.btn-tactile:hover:not(:disabled) {
-  transform: translateY(-2px);
-}
+  @media (hover: hover) {
+    .btn-tactile:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+  }
 
-.btn-tactile:active:not(:disabled) {
-  transform: translateY(0) scale(0.95);
-}
+  .btn-tactile:active:not(:disabled) {
+    transform: translateY(0) scale(0.95);
+  }
 
-.btn-shine::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    110deg,
-    transparent 25%,
-    rgba(255, 255, 255, 0.28) 50%,
-    transparent 75%
-  );
-  transform: translateX(-120%);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 25%,
+      rgba(255, 255, 255, 0.28) 50%,
+      transparent 75%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
 
-.btn-shine:hover:not(:disabled)::after {
-  transform: translateX(120%);
+  .btn-shine:hover:not(:disabled)::after {
+    transform: translateX(120%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -304,6 +373,8 @@
     scroll-behavior: auto;
   }
   .animate-page-enter,
+  .animate-main-reveal,
+  .animate-pop-badge,
   .animate-card-rise,
   .animate-cart-bump,
   .animate-check-pop,

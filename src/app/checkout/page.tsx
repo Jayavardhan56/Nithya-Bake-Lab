@@ -5,13 +5,13 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/components/CartProvider';
-import { Order, PromoOffer } from '@/types';
+import { Cake, Order, PromoOffer } from '@/types';
 import { AppShell } from '@/components/AppShell';
 import { BouncingDots, PageLoader } from '@/components/BouncingDots';
 import toast from 'react-hot-toast';
 import {
   ArrowLeft,
-  ShoppingBag,
+  ShoppingCart,
   Plus,
   Minus,
   Trash2,
@@ -35,12 +35,14 @@ export default function CheckoutPage() {
     appliedOffer,
     setAppliedOffer,
     updateQty: updateCartQty,
+    changeItemWeight,
     clearCart,
     cartSubtotal,
     discountAmount,
     cartTotal,
   } = useCart();
 
+  const [cakesMap, setCakesMap] = useState<Record<string, Cake>>({});
   const [offers, setOffers] = useState<PromoOffer[]>([]);
   const [promoInput, setPromoInput] = useState('');
 
@@ -57,21 +59,31 @@ export default function CheckoutPage() {
   const [savingInstructions, setSavingInstructions] = useState(false);
   const [instructionsSaved, setInstructionsSaved] = useState(false);
 
-  const fetchOffers = useCallback(async () => {
-    const { data } = await supabase
-      .from('offers')
-      .select('*')
-      .eq('is_active', true)
-      .order('created_at', { ascending: false });
-    if (data) setOffers(data as PromoOffer[]);
+  const fetchCheckoutData = useCallback(async () => {
+    const [offersRes, cakesRes] = await Promise.all([
+      supabase
+        .from('offers')
+        .select('*')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false }),
+      supabase.from('cakes').select('id, price, weight_options'),
+    ]);
+    if (offersRes.data) setOffers(offersRes.data as PromoOffer[]);
+    if (cakesRes.data) {
+      const map: Record<string, Cake> = {};
+      for (const c of cakesRes.data as Cake[]) {
+        map[c.id] = c;
+      }
+      setCakesMap(map);
+    }
   }, []);
 
   useEffect(() => {
     const t = setTimeout(() => {
-      void fetchOffers();
+      void fetchCheckoutData();
     }, 0);
     return () => clearTimeout(t);
-  }, [fetchOffers]);
+  }, [fetchCheckoutData]);
 
   // Pre-fill profile info once loaded
   useEffect(() => {
@@ -360,7 +372,9 @@ export default function CheckoutPage() {
 
         {cart.length === 0 ? (
           <div className="bg-white dark:bg-[#191513] rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] p-12 text-center space-y-4">
-            <ShoppingBag className="w-12 h-12 mx-auto text-[#C89236]" />
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-[#C89236]/30 flex items-center justify-center">
+              <ShoppingCart className="w-8 h-8 text-[#C89236]" strokeWidth={2} />
+            </div>
             <h2 className="font-display text-xl font-bold">Your cart is empty</h2>
             <p className="text-xs text-[#6F6259] dark:text-stone-400">
               Browse our 100% eggless custom cakes and add your favorites to checkout.
@@ -378,67 +392,122 @@ export default function CheckoutPage() {
             <div className="lg:col-span-7 min-w-0 space-y-6">
               {/* Cart Items */}
               <section className="bg-white dark:bg-[#191513] rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] p-5 sm:p-6 space-y-4 shadow-sm">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-display font-bold text-lg flex items-center gap-2">
-                    <ShoppingBag className="w-4 h-4 text-[#C89236]" /> Your Cakes ({cart.length})
+                    <ShoppingCart className="w-4 h-4 text-[#C89236]" strokeWidth={2.2} /> Your Cakes ({cart.length})
                   </h2>
-                  <Link
-                    href="/"
-                    className="text-xs font-bold text-[#B47D22] dark:text-[#E2B35B] hover:underline"
-                  >
-                    + Add more
-                  </Link>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearCart();
+                        toast.success('Cart discarded');
+                      }}
+                      className="btn-tactile inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" /> Discard Cart
+                    </button>
+                    <Link
+                      href="/"
+                      className="text-xs font-bold text-[#B47D22] dark:text-[#E2B35B] hover:underline"
+                    >
+                      + Add more
+                    </Link>
+                  </div>
                 </div>
 
                 <div className="space-y-3">
-                  {cart.map((item) => (
-                    <div
-                      key={`${item.id}-${item.weight}`}
-                      className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FBF8F3] dark:bg-[#231D1A] border border-[#E8DFD3] dark:border-[#2C2420]"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={item.image_url || FALLBACK_CAKE_IMAGE}
-                          alt={item.name}
-                          onError={(e) => {
-                            e.currentTarget.src = FALLBACK_CAKE_IMAGE;
-                          }}
-                          className="w-14 h-14 rounded-xl object-cover shrink-0 bg-[#EDE4D8]"
-                        />
-                        <div className="min-w-0">
-                          <p className="font-bold text-sm truncate">{item.name}</p>
-                          <p className="text-xs text-[#6F6259] dark:text-stone-400">
-                            {item.weight} · ₹{item.price} each
-                          </p>
+                  {cart.map((item) => {
+                    const cakeMeta = cakesMap[item.id];
+                    const availableWeights = cakeMeta?.weight_options?.length
+                      ? cakeMeta.weight_options
+                      : [{ label: item.weight, multiplier: 1, price: item.price }];
+
+                    return (
+                      <div
+                        key={`${item.id}-${item.weight}`}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FBF8F3] dark:bg-[#231D1A] border border-[#E8DFD3] dark:border-[#2C2420]"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.image_url || FALLBACK_CAKE_IMAGE}
+                            alt={item.name}
+                            onError={(e) => {
+                              e.currentTarget.src = FALLBACK_CAKE_IMAGE;
+                            }}
+                            className="w-14 h-14 rounded-xl object-cover shrink-0 bg-[#EDE4D8]"
+                          />
+                          <div className="min-w-0 space-y-1">
+                            <p className="font-bold text-sm truncate">{item.name}</p>
+                            <div className="flex flex-wrap items-center gap-2">
+                              {availableWeights.length > 1 ? (
+                                <select
+                                  aria-label={`Change weight for ${item.name}`}
+                                  value={item.weight}
+                                  onChange={(e) => {
+                                    const nextLabel = e.target.value;
+                                    const opt = availableWeights.find((w) => w.label === nextLabel);
+                                    if (!opt) return;
+                                    const nextPrice =
+                                      opt.price ??
+                                      Math.round((cakeMeta?.price || item.price) * opt.multiplier);
+                                    changeItemWeight(item.id, item.weight, nextLabel, nextPrice);
+                                    toast.success(`Updated ${item.name} to ${nextLabel}`);
+                                  }}
+                                  className="px-2 py-1 rounded-lg bg-white dark:bg-[#191513] border border-[#C89236]/50 text-[11px] font-bold text-[#8B5D14] dark:text-amber-300"
+                                >
+                                  {availableWeights.map((opt) => {
+                                    const p =
+                                      opt.price ??
+                                      Math.round((cakeMeta?.price || item.price) * opt.multiplier);
+                                    return (
+                                      <option key={opt.label} value={opt.label}>
+                                        {opt.label} · ₹{p}
+                                      </option>
+                                    );
+                                  })}
+                                </select>
+                              ) : (
+                                <span className="text-xs text-[#6F6259] dark:text-stone-400">
+                                  {item.weight} · ₹{item.price} each
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                          <span className="font-display font-bold text-sm">
+                            ₹{item.price * item.qty}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => updateCartQty(item.id, item.weight, -1)}
+                              className="btn-tactile p-1.5 rounded-lg bg-white dark:bg-[#191513] border border-[#E8DFD3] dark:border-[#342B26]"
+                              aria-label="Decrease quantity"
+                            >
+                              {item.qty === 1 ? (
+                                <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                              ) : (
+                                <Minus className="w-3.5 h-3.5" />
+                              )}
+                            </button>
+                            <span className="font-bold text-sm w-5 text-center">{item.qty}</span>
+                            <button
+                              type="button"
+                              onClick={() => updateCartQty(item.id, item.weight, 1)}
+                              className="btn-tactile p-1.5 rounded-lg bg-[#1C1613] dark:bg-[#C89236] text-[#F4D084] dark:text-[#110E0D]"
+                              aria-label="Increase quantity"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         </div>
                       </div>
-
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => updateCartQty(item.id, item.weight, -1)}
-                          className="btn-tactile p-1.5 rounded-lg bg-white dark:bg-[#191513] border border-[#E8DFD3] dark:border-[#342B26]"
-                          aria-label="Decrease quantity"
-                        >
-                          {item.qty === 1 ? (
-                            <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-                          ) : (
-                            <Minus className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                        <span className="font-bold text-sm w-5 text-center">{item.qty}</span>
-                        <button
-                          type="button"
-                          onClick={() => updateCartQty(item.id, item.weight, 1)}
-                          className="btn-tactile p-1.5 rounded-lg bg-[#1C1613] dark:bg-[#C89236] text-[#F4D084] dark:text-[#110E0D]"
-                          aria-label="Increase quantity"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
 

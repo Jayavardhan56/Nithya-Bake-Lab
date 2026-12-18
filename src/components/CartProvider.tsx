@@ -20,6 +20,7 @@ interface CartContextValue {
   setAppliedOffer: (offer: PromoOffer | null) => void;
   addItem: (item: Omit<CartItem, 'qty'>) => void;
   updateQty: (id: string, weight: string, delta: number) => void;
+  changeItemWeight: (id: string, oldWeight: string, newWeight: string, newPrice: number) => void;
   clearCart: () => void;
   cartCount: number;
   cartSubtotal: number;
@@ -114,6 +115,32 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
+  const changeItemWeight = useCallback(
+    (id: string, oldWeight: string, newWeight: string, newPrice: number) => {
+      if (oldWeight === newWeight) return;
+      setCart((prev) => {
+        const current = prev.find((i) => i.id === id && i.weight === oldWeight);
+        if (!current) return prev;
+        const target = prev.find((i) => i.id === id && i.weight === newWeight);
+        if (target) {
+          return prev
+            .filter((i) => !(i.id === id && i.weight === oldWeight))
+            .map((i) =>
+              i.id === id && i.weight === newWeight
+                ? { ...i, qty: i.qty + current.qty, price: newPrice }
+                : i
+            );
+        }
+        return prev.map((i) =>
+          i.id === id && i.weight === oldWeight
+            ? { ...i, weight: newWeight, price: newPrice }
+            : i
+        );
+      });
+    },
+    []
+  );
+
   const clearCart = useCallback(() => {
     setCart([]);
     setAppliedOfferState(null);
@@ -144,6 +171,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         setAppliedOffer,
         addItem,
         updateQty,
+        changeItemWeight,
         clearCart,
         ...totals,
       }}
