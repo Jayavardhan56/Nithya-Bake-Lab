@@ -2,12 +2,6 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  html,
-  body {
-    overflow-x: clip;
-    max-width: 100%;
-  }
-
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
@@ -15,6 +9,8 @@
   }
 
   body {
+    overflow-x: clip;
+    max-width: 100%;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
@@ -32,20 +28,18 @@
   letter-spacing: -0.02em;
 }
 
-/* Page transitions */
+/* Page transitions (opacity-only so position:fixed navbars always stay pinned to the viewport) */
 @keyframes pageEnter {
   0% {
     opacity: 0;
-    transform: translateY(14px) scale(0.994);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
 .animate-page-enter {
-  animation: pageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageEnter 0.28s ease-out both;
 }
 
 /* Staggered card entrance */
