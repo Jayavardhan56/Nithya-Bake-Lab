@@ -12,14 +12,16 @@ import { supabase } from '@/lib/supabase';
 import { User } from '@supabase/supabase-js';
 import { UserProfile, UserRole } from '@/types';
 
-export const ADMIN_EMAIL = 'admin@bakelab.com';
+export const ADMIN_EMAIL = 'jayavardhankonathala@gmail.com';
+const LEGACY_ADMIN_EMAIL = 'admin@bakelab.com';
 
 export function resolveRoleFromAuth(authUser: User | null, dbRole?: string | null): UserRole {
   if (!authUser) return 'user';
-  if (authUser.email?.toLowerCase() === ADMIN_EMAIL) return 'admin';
-  if (dbRole === 'admin' || dbRole === 'baker' || dbRole === 'user') return dbRole;
-  const metaRole = authUser.user_metadata?.role;
-  if (metaRole === 'admin' || metaRole === 'baker') return metaRole;
+  const email = authUser.email?.toLowerCase() ?? '';
+  if (email === ADMIN_EMAIL) return 'admin';
+  if (email === LEGACY_ADMIN_EMAIL) return 'user';
+  if (dbRole === 'baker') return 'baker';
+  if (authUser.user_metadata?.role === 'baker') return 'baker';
   return 'user';
 }
 
@@ -55,6 +57,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     lastSyncedUserId.current = authUser.id;
 
     try {
+      const isPermanentAdmin = authUser.email?.toLowerCase() === ADMIN_EMAIL;
+
+      if (isPermanentAdmin) {
+        try {
+          await supabase.rpc('claim_permanent_admin');
+        } catch {
+          // Safe fallback before SQL migration RPC is installed
+        }
+      }
+
       const { data: existing } = await supabase
         .from('profiles')
         .select('id, full_name, phone, role, created_at')
@@ -63,6 +75,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (existing) {
         const resolved = resolveRoleFromAuth(authUser, existing.role);
+        if (isPermanentAdmin && existing.role !== 'admin') {
+          await supabase.from('profiles').update({ role: 'admin' }).eq('id', authUser.id);
+        }
         setProfile({
           ...(existing as UserProfile),
           email: authUser.email ?? undefined,

@@ -37,6 +37,7 @@ import {
   ShieldCheck,
   MessageSquare,
   Trash2,
+  ChevronDown,
 } from 'lucide-react';
 
 const FALLBACK_CAKE_IMAGE =
@@ -440,7 +441,7 @@ export default function HomePage() {
               </div>
               <span className="text-xs sm:text-sm text-[#4C413A] dark:text-stone-300 leading-snug">
                 <strong className="font-bold text-[#1C1613] dark:text-white">
-                  Sign in with Google or Email
+                  Sign in with Google
                 </strong>{' '}
                 to unlock cake prices, apply promo offers, and place orders.
               </span>
@@ -619,7 +620,69 @@ export default function HomePage() {
               )}
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 w-full md:w-auto min-w-0">
+            {/* Mobile Clean Dropdowns + Filter Chips */}
+            <div className="md:hidden grid grid-cols-2 gap-2 w-full">
+              <div className="relative">
+                <label htmlFor="home-category-select" className="sr-only">
+                  Select Cake Category
+                </label>
+                <select
+                  id="home-category-select"
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="w-full appearance-none pl-3.5 pr-8 py-3 rounded-2xl bg-[#1C1613] text-[#F4D084] dark:bg-[#C89236] dark:text-[#110E0D] text-xs font-bold shadow-sm focus:outline-none focus:ring-2 focus:ring-[#C89236]/40"
+                >
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat === 'All' ? 'All Categories' : cat}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 text-[#F4D084] dark:text-[#110E0D] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+              </div>
+
+              <div className="relative">
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as SortOption)}
+                  aria-label="Sort cakes"
+                  className="w-full appearance-none pl-3.5 pr-8 py-3 rounded-2xl bg-white dark:bg-[#191513] border border-[#E8DFD3] dark:border-[#2C2420] text-xs font-semibold text-[#4C413A] dark:text-stone-200 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#C89236]/40"
+                >
+                  <option value="recommended">Sort: Recommended</option>
+                  <option value="rating">Rated: High to Low</option>
+                  <option value="price_asc">Cost: Low to High</option>
+                  <option value="price_desc">Cost: High to Low</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-[#8C7E73] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setOnlyBestsellers(!onlyBestsellers)}
+                className={`btn-tactile px-3 py-2.5 rounded-2xl text-xs font-bold border flex items-center justify-center gap-1.5 shadow-sm ${
+                  onlyBestsellers
+                    ? 'bg-[#1C1613] text-[#F4D084] border-[#1C1613] dark:bg-[#C89236] dark:text-[#110E0D] dark:border-[#C89236]'
+                    : 'bg-white dark:bg-[#191513] border-[#E8DFD3] dark:border-[#2C2420] text-[#4C413A] dark:text-stone-300'
+                }`}
+              >
+                <Sparkles className="w-3.5 h-3.5 shrink-0" /> Bestsellers
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMinRating(minRating === 4.8 ? 0 : 4.8)}
+                className={`btn-tactile px-3 py-2.5 rounded-2xl text-xs font-bold border flex items-center justify-center gap-1.5 shadow-sm ${
+                  minRating === 4.8
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-white dark:bg-[#191513] border-[#E8DFD3] dark:border-[#2C2420] text-[#4C413A] dark:text-stone-300'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" /> Rating 4.8+
+              </button>
+            </div>
+
+            {/* Desktop Controls */}
+            <div className="hidden md:flex items-center gap-2 flex-wrap">
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
@@ -635,7 +698,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setOnlyBestsellers(!onlyBestsellers)}
-                className={`btn-tactile px-3.5 py-3 rounded-2xl text-xs font-bold border whitespace-nowrap flex items-center gap-1.5 shadow-sm ${
+                className={`btn-tactile shrink-0 px-3.5 py-3 rounded-2xl text-xs font-bold border whitespace-nowrap flex items-center gap-1.5 shadow-sm ${
                   onlyBestsellers
                     ? 'bg-[#1C1613] text-[#F4D084] border-[#1C1613] dark:bg-[#C89236] dark:text-[#110E0D] dark:border-[#C89236]'
                     : 'bg-white dark:bg-[#191513] border-[#E8DFD3] dark:border-[#2C2420] text-[#4C413A] dark:text-stone-300'
@@ -647,7 +710,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={() => setMinRating(minRating === 4.8 ? 0 : 4.8)}
-                className={`btn-tactile px-3.5 py-3 rounded-2xl text-xs font-bold border whitespace-nowrap flex items-center gap-1.5 shadow-sm ${
+                className={`btn-tactile shrink-0 px-3.5 py-3 rounded-2xl text-xs font-bold border whitespace-nowrap flex items-center gap-1.5 shadow-sm ${
                   minRating === 4.8
                     ? 'bg-emerald-600 text-white border-emerald-600'
                     : 'bg-white dark:bg-[#191513] border-[#E8DFD3] dark:border-[#2C2420] text-[#4C413A] dark:text-stone-300'
@@ -658,13 +721,13 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 w-full min-w-0">
+          <div className="hidden md:flex flex-wrap items-center gap-2 w-full">
             {categories.map((cat) => (
               <button
                 type="button"
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}
-                className={`btn-tactile px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap ${
+                className={`btn-tactile shrink-0 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap ${
                   selectedCategory === cat
                     ? 'bg-[#1C1613] text-[#F4D084] dark:bg-[#C89236] dark:text-[#110E0D] shadow-sm'
                     : 'bg-white dark:bg-[#191513] text-[#6F6259] dark:text-stone-400 border border-[#E8DFD3] dark:border-[#2C2420] hover:border-[#C89236]/60'

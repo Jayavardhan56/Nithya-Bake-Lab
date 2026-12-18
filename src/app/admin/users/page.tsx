@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/hooks/useAuth';
+import { ADMIN_EMAIL, useAuth } from '@/hooks/useAuth';
 import { UserProfile, UserRole } from '@/types';
 import { AdminShell } from '@/components/AdminShell';
 import { BouncingDots } from '@/components/BouncingDots';
@@ -11,10 +11,10 @@ import {
   Search,
   Trash2,
   ChefHat,
-  ShieldCheck,
   ShieldOff,
   Users,
   RefreshCw,
+  ChevronDown,
 } from 'lucide-react';
 
 export default function AdminUsersPage() {
@@ -54,6 +54,10 @@ export default function AdminUsersPage() {
       toast.error('You cannot revoke your own active Admin role.');
       return;
     }
+    if (target.email?.toLowerCase() === ADMIN_EMAIL && nextRole !== 'admin') {
+      toast.error('The permanent administrator role cannot be revoked.');
+      return;
+    }
 
     const { error } = await supabase
       .from('profiles')
@@ -79,8 +83,9 @@ export default function AdminUsersPage() {
   };
 
   const deleteUserProfile = async (profileId: string) => {
-    if (profileId === currentUser?.id) {
-      toast.error('You cannot delete your own active admin profile.');
+    const target = usersList.find((u) => u.id === profileId);
+    if (profileId === currentUser?.id || target?.email?.toLowerCase() === ADMIN_EMAIL) {
+      toast.error('You cannot delete the permanent administrator profile.');
       return;
     }
     const { error } = await supabase.from('profiles').delete().eq('id', profileId);
@@ -133,7 +138,26 @@ export default function AdminUsersPage() {
     >
       {/* Role Summary & Filter Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 w-full min-w-0">
+        {/* Clean Dropdown on Mobile */}
+        <div className="md:hidden relative w-full">
+          <label htmlFor="admin-users-role-filter" className="sr-only">
+            Filter Users by Role
+          </label>
+          <select
+            id="admin-users-role-filter"
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value as 'all' | UserRole)}
+            className="w-full appearance-none pl-4 pr-10 py-3 rounded-2xl bg-white dark:bg-[#191513] border border-[#E8DFD3] dark:border-[#2C2420] text-xs font-bold text-[#1C1613] dark:text-[#F8F3EC] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#C89236]/45"
+          >
+            <option value="all">Role: All Users ({counts.all})</option>
+            <option value="baker">Role: Bakers ({counts.baker})</option>
+            <option value="user">Role: Customers ({counts.user})</option>
+            <option value="admin">Role: Admins ({counts.admin})</option>
+          </select>
+          <ChevronDown className="w-4 h-4 text-[#8C7E73] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+        </div>
+
+        <div className="hidden md:flex flex-wrap items-center gap-2">
           {(
             [
               { id: 'all', label: `All (${counts.all})` },
@@ -146,7 +170,7 @@ export default function AdminUsersPage() {
               key={tab.id}
               type="button"
               onClick={() => setRoleFilter(tab.id)}
-              className={`btn-tactile px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border ${
+              className={`btn-tactile shrink-0 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap border ${
                 roleFilter === tab.id
                   ? 'bg-[#1C1613] text-[#F4D084] border-[#1C1613] dark:bg-[#C89236] dark:text-[#110E0D] dark:border-[#C89236]'
                   : 'bg-white dark:bg-[#191513] border-[#E8DFD3] dark:border-[#2C2420] text-[#6F6259] dark:text-stone-400'
@@ -235,17 +259,6 @@ export default function AdminUsersPage() {
                         className="btn-tactile inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-xs font-bold"
                       >
                         <ShieldOff className="w-3.5 h-3.5" /> Revoke Access
-                      </button>
-                    )}
-
-                    {u.role !== 'admin' && (
-                      <button
-                        type="button"
-                        onClick={() => setUserRole(u, 'admin')}
-                        title="Promote to Admin"
-                        className="btn-tactile p-2 rounded-xl border border-[#E8DFD3] dark:border-[#2C2420] hover:border-[#C89236] text-[#6F6259] dark:text-stone-300"
-                      >
-                        <ShieldCheck className="w-3.5 h-3.5" />
                       </button>
                     )}
 

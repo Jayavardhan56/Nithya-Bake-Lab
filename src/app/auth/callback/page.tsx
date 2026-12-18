@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
+import { ADMIN_EMAIL } from '@/hooks/useAuth';
 import { PageLoader } from '@/components/BouncingDots';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -15,14 +16,38 @@ export default function AuthCallbackPage() {
   useEffect(() => {
     let mounted = true;
 
-    const finalizeAuth = async (userId: string, fullName: string, phone: string) => {
+    const finalizeAuth = async (
+      userId: string,
+      email: string,
+      fullName: string,
+      phone: string
+    ) => {
+      const isPermanentAdmin = email.toLowerCase() === ADMIN_EMAIL;
+
+      if (isPermanentAdmin) {
+        try {
+          await supabase.rpc('claim_permanent_admin');
+        } catch {
+          // Safe fallback before RPC is installed in Supabase
+        }
+        await supabase.from('profiles').upsert(
+          {
+            id: userId,
+            full_name: fullName,
+            phone,
+            role: 'admin',
+          },
+          { onConflict: 'id' }
+        );
+      }
+
       const { data: existing } = await supabase
         .from('profiles')
         .select('role')
         .eq('id', userId)
         .maybeSingle();
 
-      if (!existing) {
+      if (!existing && !isPermanentAdmin) {
         await supabase.from('profiles').insert({
           id: userId,
           full_name: fullName,
@@ -32,8 +57,10 @@ export default function AuthCallbackPage() {
       }
 
       if (!mounted) return;
-      toast.success('Welcome to Nithya Bake Lab!');
-      if (existing?.role === 'admin') {
+      toast.success(
+        isPermanentAdmin ? 'Welcome back, Admin!' : 'Welcome to Nithya Bake Lab!'
+      );
+      if (isPermanentAdmin) {
         router.replace('/admin');
       } else if (existing?.role === 'baker') {
         router.replace('/baker');
@@ -58,12 +85,13 @@ export default function AuthCallbackPage() {
 
       if (data.session?.user) {
         const meta = data.session.user.user_metadata || {};
+        const userEmail = data.session.user.email || '';
         const name =
           meta.full_name ||
           meta.name ||
-          data.session.user.email?.split('@')[0] ||
+          userEmail.split('@')[0] ||
           'Valued Customer';
-        await finalizeAuth(data.session.user.id, name, meta.phone || '');
+        await finalizeAuth(data.session.user.id, userEmail, name, meta.phone || '');
         return;
       }
 
@@ -72,12 +100,13 @@ export default function AuthCallbackPage() {
         if (session?.user) {
           listener.subscription.unsubscribe();
           const meta = session.user.user_metadata || {};
+          const userEmail = session.user.email || '';
           const name =
             meta.full_name ||
             meta.name ||
-            session.user.email?.split('@')[0] ||
+            userEmail.split('@')[0] ||
             'Valued Customer';
-          await finalizeAuth(session.user.id, name, meta.phone || '');
+          await finalizeAuth(session.user.id, userEmail, name, meta.phone || '');
         }
       });
 

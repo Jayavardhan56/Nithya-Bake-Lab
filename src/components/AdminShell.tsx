@@ -1,7 +1,7 @@
 'use client';
 
 import Link, { useLinkStatus } from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { AppShell } from './AppShell';
 import { PageLoader } from './BouncingDots';
@@ -15,6 +15,7 @@ import {
   Settings,
   ChefHat,
   Lock,
+  ChevronDown,
 } from 'lucide-react';
 
 const ADMIN_NAV = [
@@ -62,6 +63,7 @@ export function AdminShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, role, loading } = useAuth();
 
   if (loading) {
@@ -82,7 +84,7 @@ export function AdminShell({
             </div>
             <h1 className="font-display text-2xl font-bold">Admin Access Only</h1>
             <p className="text-xs text-[#6F6259] dark:text-stone-400 leading-relaxed">
-              This executive dashboard is restricted to the Nithya Bake Lab administrator account. Sign in from the login page to continue.
+              This executive dashboard is restricted to the Nithya Bake Lab permanent administrator Google account. Sign in with Google to continue.
             </p>
             <div className="flex justify-center gap-3 pt-2">
               <Link
@@ -131,10 +133,29 @@ export function AdminShell({
           </div>
         </div>
 
-        {/* Dedicated Multi-Page Admin Navigation */}
+        {/* Mobile Section Dropdown + Desktop Multi-Page Admin Navigation */}
+        <div className="md:hidden relative w-full">
+          <label htmlFor="admin-nav-select" className="sr-only">
+            Switch Admin Studio Page
+          </label>
+          <select
+            id="admin-nav-select"
+            value={pathname}
+            onChange={(e) => router.push(e.target.value)}
+            className="w-full appearance-none pl-4 pr-10 py-3 rounded-2xl bg-[#1C1613] text-[#F4D084] dark:bg-[#C89236] dark:text-[#110E0D] text-xs font-extrabold shadow-sm focus:outline-none focus:ring-2 focus:ring-[#C89236]/50"
+          >
+            {ADMIN_NAV.map((item) => (
+              <option key={item.href} value={item.href}>
+                Section: {item.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="w-4 h-4 text-[#F4D084] dark:text-[#110E0D] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+        </div>
+
         <nav
           aria-label="Admin Studio Pages"
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 w-full min-w-0"
+          className="hidden md:flex flex-wrap items-center gap-2 w-full"
         >
           {ADMIN_NAV.map((item) => {
             const Icon = item.icon;
@@ -143,13 +164,13 @@ export function AdminShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap ${
+                className={`btn-tactile shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap ${
                   active
                     ? 'bg-[#1C1613] text-[#F4D084] dark:bg-[#C89236] dark:text-[#110E0D] shadow-sm'
                     : 'bg-white dark:bg-[#191513] border border-[#E8DFD3] dark:border-[#2C2420] text-[#6F6259] dark:text-stone-400 hover:border-[#C89236]/60'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
+                <Icon className="w-3.5 h-3.5 shrink-0" />
                 <span>{item.label}</span>
                 <AdminNavPending active={active} />
               </Link>

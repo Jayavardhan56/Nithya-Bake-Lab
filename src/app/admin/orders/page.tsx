@@ -6,7 +6,7 @@ import { Order } from '@/types';
 import { AdminShell } from '@/components/AdminShell';
 import { BouncingDots } from '@/components/BouncingDots';
 import toast from 'react-hot-toast';
-import { Clock, ExternalLink, RefreshCw } from 'lucide-react';
+import { Clock, ExternalLink, RefreshCw, ChevronDown } from 'lucide-react';
 
 const ORDER_STATUSES: Order['status'][] = [
   'Pending',
@@ -86,13 +86,33 @@ export default function AdminOrdersPage() {
         </button>
       }
     >
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 w-full min-w-0">
+      <div className="md:hidden relative w-full">
+        <label htmlFor="admin-orders-status" className="sr-only">
+          Filter Orders by Status
+        </label>
+        <select
+          id="admin-orders-status"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value as 'All' | Order['status'])}
+          className="w-full appearance-none pl-4 pr-10 py-3 rounded-2xl bg-white dark:bg-[#191513] border border-[#E8DFD3] dark:border-[#2C2420] text-xs font-bold text-[#1C1613] dark:text-[#F8F3EC] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#C89236]/45"
+        >
+          <option value="All">Status: All Orders ({orders.length})</option>
+          {ORDER_STATUSES.map((status) => (
+            <option key={status} value={status}>
+              Status: {status} ({orders.filter((o) => o.status === status).length})
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="w-4 h-4 text-[#8C7E73] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+      </div>
+
+      <div className="hidden md:flex flex-wrap items-center gap-1.5 w-full">
         {(['All', ...ORDER_STATUSES] as const).map((status) => (
           <button
             key={status}
             type="button"
             onClick={() => setStatusFilter(status)}
-            className={`btn-tactile px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border ${
+            className={`btn-tactile shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border ${
               statusFilter === status
                 ? 'bg-[#BE2E50] text-white border-[#BE2E50]'
                 : 'bg-white dark:bg-[#191513] border-[#E8DFD3] dark:border-[#2C2420] text-[#6F6259] dark:text-stone-400'

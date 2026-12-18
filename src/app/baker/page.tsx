@@ -21,6 +21,7 @@ import {
   Plus,
   Pencil,
   Lock,
+  ChevronDown,
 } from 'lucide-react';
 
 const FALLBACK_CAKE_IMAGE =
@@ -192,8 +193,25 @@ export default function BakerStudioPage() {
           </div>
         </div>
 
-        {/* TABS */}
-        <div className="flex gap-2 overflow-x-auto no-scrollbar w-full min-w-0">
+        {/* STUDIO VIEW SWITCHER: Clean Dropdown on Mobile, Tabs on Desktop */}
+        <div className="md:hidden relative w-full">
+          <label htmlFor="baker-tab-select" className="sr-only">
+            Select Baker Studio Section
+          </label>
+          <select
+            id="baker-tab-select"
+            value={activeTab}
+            onChange={(e) => setActiveTab(e.target.value as BakerTab)}
+            className="w-full appearance-none pl-4 pr-10 py-3 rounded-2xl bg-[#1C1613] text-[#F4D084] dark:bg-[#C89236] dark:text-[#110E0D] text-xs font-extrabold shadow-sm focus:outline-none focus:ring-2 focus:ring-[#C89236]/50"
+          >
+            <option value="analytics">Kitchen Analytics</option>
+            <option value="queue">Bake Queue ({orders.length})</option>
+            <option value="menu">Menu &amp; Stock ({cakes.length})</option>
+          </select>
+          <ChevronDown className="w-4 h-4 text-[#F4D084] dark:text-[#110E0D] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+        </div>
+
+        <div className="hidden md:flex flex-wrap gap-2 w-full">
           {(
             [
               { id: 'analytics', label: 'Kitchen Analytics', icon: BarChart3 },
@@ -207,13 +225,13 @@ export default function BakerStudioPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`btn-tactile inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap ${
+                className={`btn-tactile shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs font-bold whitespace-nowrap ${
                   activeTab === tab.id
                     ? 'bg-[#1C1613] text-[#F4D084] dark:bg-[#C89236] dark:text-[#110E0D] shadow-sm'
                     : 'bg-white dark:bg-[#191513] border border-[#E8DFD3] dark:border-[#2C2420] text-[#6F6259] dark:text-stone-400'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" /> {tab.label}
+                <Icon className="w-3.5 h-3.5 shrink-0" /> {tab.label}
               </button>
             );
           })}
@@ -231,13 +249,41 @@ export default function BakerStudioPage() {
 
         {activeTab === 'queue' && (
           <div className="space-y-4">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 w-full min-w-0">
+            {/* Status Filter: Clean Dropdown on Mobile, Wrapped Pills on Desktop */}
+            <div className="md:hidden relative w-full">
+              <label htmlFor="baker-status-filter" className="sr-only">
+                Filter Orders by Status
+              </label>
+              <select
+                id="baker-status-filter"
+                value={statusFilter}
+                onChange={(e) =>
+                  setStatusFilter(e.target.value as 'Active' | 'All' | Order['status'])
+                }
+                className="w-full appearance-none pl-4 pr-10 py-3 rounded-2xl bg-white dark:bg-[#191513] border border-[#E8DFD3] dark:border-[#2C2420] text-xs font-bold text-[#1C1613] dark:text-[#F8F3EC] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#C89236]/45"
+              >
+                <option value="Active">
+                  Filter: Active Orders (
+                  {orders.filter((o) => o.status !== 'Completed' && o.status !== 'Cancelled').length}
+                  )
+                </option>
+                <option value="All">Filter: All Orders ({orders.length})</option>
+                {ORDER_STATUSES.map((status) => (
+                  <option key={status} value={status}>
+                    Filter: {status} ({orders.filter((o) => o.status === status).length})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-4 h-4 text-[#8C7E73] pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+            </div>
+
+            <div className="hidden md:flex flex-wrap items-center gap-1.5 w-full">
               {(['Active', 'All', ...ORDER_STATUSES] as const).map((status) => (
                 <button
                   key={status}
                   type="button"
                   onClick={() => setStatusFilter(status)}
-                  className={`btn-tactile px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border ${
+                  className={`btn-tactile shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap border ${
                     statusFilter === status
                       ? 'bg-[#BE2E50] text-white border-[#BE2E50]'
                       : 'bg-white dark:bg-[#191513] border-[#E8DFD3] dark:border-[#2C2420] text-[#6F6259] dark:text-stone-400'
