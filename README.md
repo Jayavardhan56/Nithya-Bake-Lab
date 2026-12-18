@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nithya Bake Lab — Slice of Heaven
 
-## Getting Started
+## Credentials
 
-First, run the development server:
+### Admin
+- **Email:** `admin@bakelab.com`
+- **Password:** `arunamurali@2006`
+- **Login URL:** `/login` (routes automatically to `/admin`)
+
+### Baker
+- No hardcoded baker credentials exist in the codebase.
+- Have your baker sign up with Google on `/signup`, then open **Admin Studio → Users & Bakers** (`/admin/users`) and click **Assign Baker**. Logging in routes them automatically to `/baker`.
+
+### Customer (User)
+- **Google-only Sign-Up** on `/signup` (or Google / Email login on `/login`).
+
+---
+
+## 1. Push Project to GitHub
+
+Make sure `.env.local` is **not** pushed (`.env*` is already ignored in `.gitignore`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git init
+git add .
+git commit -m "Initial production build of Nithya Bake Lab PWA"
+git branch -M main
+git remote add origin https://github.com/<your-username>/nithya-bake-lab.git
+git push -u origin main
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 2. Deploy to Vercel
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Go to [vercel.com](https://vercel.com) → **Add New → Project** → import your `nithya-bake-lab` GitHub repository.
+2. In **Environment Variables**, add the exact values from your `.env.local`:
+   - `NEXT_PUBLIC_SUPABASE_URL` = `https://bndzigkibgpnkfxbckyi.supabase.co` *(without `/rest/v1/`)*
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = `your_supabase_publishable_anon_key`
+   - `NEXT_PUBLIC_ADMIN_PIN` = `2024`
+3. Click **Deploy** and copy your live URL (e.g. `https://nithya-bake-lab.vercel.app`).
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 3. Update OAuth Redirects for Live Vercel URL
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Google Cloud Console → APIs & Services → Credentials → OAuth Client:**
+   - Under **Authorized JavaScript origins**, add:
+     - `https://your-vercel-app.vercel.app`
+   - Keep **Authorized redirect URI** as:
+     - `https://bndzigkibgpnkfxbckyi.supabase.co/auth/v1/callback`
+2. **Supabase Dashboard → Authentication → URL Configuration:**
+   - Set **Site URL** to `https://your-vercel-app.vercel.app`
+   - Under **Redirect URLs**, keep `http://localhost:3000/auth/callback` and add:
+     - `https://your-vercel-app.vercel.app/auth/callback`

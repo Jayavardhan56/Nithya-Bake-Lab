@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#29221E" />
+      <stop offset="65%" stop-color="#15110F" />
+      <stop offset="100%" stop-color="#0B0908" />
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCE4A6" />
+      <stop offset="45%" stop-color="#E2B35B" />
+      <stop offset="100%" stop-color="#B07921" />
+    </linearGradient>
+    <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A8711D" />
+      <stop offset="50%" stop-color="#E8C272" />
+      <stop offset="100%" stop-color="#A8711D" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Obsidian Circle & Gold Rim -->
+  <circle cx="256" cy="256" r="244" fill="url(#bgGrad)" stroke="url(#goldGrad)" stroke-width="14" />
+  <circle cx="256" cy="256" r="224" stroke="url(#goldGrad)" stroke-width="2.5" stroke-dasharray="4 6" opacity="0.85" />
+
+  <!-- Chef Hat with Heart -->
+  <path d="M196 142 C175 142 164 123 176 105 C185 92 204 92 214 100 C223 79 256 72 280 86 C294 94 297 104 300 104 C314 94 335 100 340 118 C345 135 330 144 316 144 L310 162 L202 162 Z" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-linejoin="round" />
+  <path d="M256 144 C256 144 236 130 236 118 C236 111 242 106 248 106 C252 106 255 108 256 111 C257 108 260 106 264 106 C270 106 276 111 276 118 C276 130 256 144 256 144 Z" fill="url(#goldGrad)" />
+
+  <!-- Stylized Layered Cake on Stand -->
+  <!-- Stand Base -->
+  <path d="M192 316 H320 L306 328 H206 Z" fill="url(#goldGrad)" />
+  <rect x="246" y="328" width="20" height="22" fill="url(#goldGrad)" />
+  <path d="M222 350 H290 L300 362 H212 Z" fill="url(#goldGrad)" />
+
+  <!-- Cake Body -->
+  <rect x="172" y="254" width="168" height="62" rx="10" fill="url(#goldGrad)" />
+  <rect x="196" y="206" width="120" height="50" rx="10" fill="#FBF2DD" />
+  <!-- Chocolate Drip Accent -->
+  <path d="M196 210 H316 V226 C310 232 302 232 298 224 C293 236 283 236 278 225 C271 238 259 238 254 224 C248 235 236 235 231 224 C225 234 214 234 209 224 C204 230 198 230 196 225 Z" fill="#2A1C16" />
+  <!-- Cherry / Berry Topper -->
+  <circle cx="256" cy="192" r="16" fill="#C83254" stroke="#FCE4A6" stroke-width="3" />
+  <circle cx="251" cy="187" r="4" fill="#FFD1DC" />
+
+  <!-- Ribbon Banner: NITHYA BAKE LAB -->
+  <path d="M98 370 H414 L398 394 L414 418 H98 L114 394 Z" fill="url(#ribbonGrad)" />
+  <text x="256" y="402" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="27" letter-spacing="2.5" fill="#14110F">NITHYA BAKE LAB</text>
+
+  <!-- Bottom Tagline -->
+  <text x="256" y="446" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="16" letter-spacing="2.2" fill="#F4D084">SLICE OF HEAVEN</text>
+</svg>

@@ -1,26 +1,326 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* Page transitions */
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Staggered card entrance */
+@keyframes cardRise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-card-rise {
+  animation: cardRise 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Cart bar & badge spring bump when adding items */
+@keyframes cartBump {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.045) translateY(-3px);
+  }
+  65% {
+    transform: scale(0.985);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-cart-bump {
+  animation: cartBump 0.44s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Order confirmation checkmark pop */
+@keyframes checkPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.14) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.animate-check-pop {
+  animation: checkPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* Modal / Drawer transitions */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes drawerUp {
+  0% {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.22s ease-out both;
+}
+
+.animate-drawer-up {
+  animation: drawerUp 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Aurora ambient glow */
+@keyframes auroraDrift {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(28px, -18px) scale(1.08);
+  }
+  66% {
+    transform: translate(-18px, 22px) scale(0.94);
+  }
+}
+
+.animate-aurora {
+  animation: auroraDrift 11s ease-in-out infinite;
+}
+
+.animate-aurora-reverse {
+  animation: auroraDrift 14s ease-in-out infinite reverse;
+}
+
+/* Split panel entrances */
+@keyframes slideInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-left {
+  animation: slideInLeft 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-slide-right {
+  animation: slideInRight 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Bouncing Dots Loader Animation */
+@keyframes dotBounce {
+  0%, 80%, 100% {
+    transform: translateY(0) scale(0.85);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-9px) scale(1.12);
+    opacity: 1;
+  }
+}
+
+.animate-dot-1 {
+  animation: dotBounce 1.15s infinite cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  animation-delay: 0s;
+}
+
+.animate-dot-2 {
+  animation: dotBounce 1.15s infinite cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  animation-delay: 0.16s;
+}
+
+.animate-dot-3 {
+  animation: dotBounce 1.15s infinite cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  animation-delay: 0.32s;
+}
+
+/* Floating showcase animation */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatSlow 6.5s ease-in-out infinite;
+  animation-delay: 1.4s;
+}
+
+/* Gold pulse ring */
+@keyframes pulseGold {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(200, 146, 54, 0.38);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(200, 146, 54, 0);
+  }
+}
+
+.animate-pulse-gold {
+  animation: pulseGold 2.6s ease-in-out infinite;
+}
+
+/* Shimmer sweep on bestseller / featured badges */
+@keyframes badgeShimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.animate-shimmer-gold {
+  background-size: 200% auto;
+  background-image: linear-gradient(
+    90deg,
+    #d49b38 0%,
+    #fce4a6 45%,
+    #e2b35b 75%,
+    #d49b38 100%
+  );
+  animation: badgeShimmer 3.2s linear infinite;
+}
+
+/* Tactile interactive button feel + shine sweep */
+.btn-tactile {
+  position: relative;
+  overflow: hidden;
+  transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 220ms ease,
+              background-color 200ms ease,
+              border-color 200ms ease,
+              color 200ms ease;
+}
+
+.btn-tactile:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn-tactile:active:not(:disabled) {
+  transform: translateY(0) scale(0.95);
+}
+
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 75%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-shine:hover:not(:disabled)::after {
+  transform: translateX(120%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-page-enter,
+  .animate-card-rise,
+  .animate-cart-bump,
+  .animate-check-pop,
+  .animate-fade-in,
+  .animate-drawer-up,
+  .animate-aurora,
+  .animate-aurora-reverse,
+  .animate-slide-left,
+  .animate-slide-right,
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-pulse-gold,
+  .animate-shimmer-gold {
+    animation: none !important;
+  }
+  .btn-tactile:hover:not(:disabled),
+  .btn-tactile:active:not(:disabled) {
+    transform: none !important;
+  }
 }
