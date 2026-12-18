@@ -375,7 +375,7 @@ export default function CheckoutPage() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* LEFT: Cart Items + Delivery Form */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-7 min-w-0 space-y-6">
               {/* Cart Items */}
               <section className="bg-white dark:bg-[#191513] rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] p-5 sm:p-6 space-y-4 shadow-sm">
                 <div className="flex items-center justify-between">
@@ -540,7 +540,7 @@ export default function CheckoutPage() {
             </div>
 
             {/* RIGHT: Promo Code & Sticky Order Summary */}
-            <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24">
+            <div className="lg:col-span-5 min-w-0 space-y-5 lg:sticky lg:top-24">
               {/* Promo Code Box */}
               <div className="bg-white dark:bg-[#191513] rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] p-5 space-y-3 shadow-sm">
                 <h3 className="font-display font-bold text-base flex items-center gap-2">

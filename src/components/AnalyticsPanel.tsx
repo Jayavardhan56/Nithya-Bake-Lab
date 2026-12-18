@@ -243,7 +243,7 @@ export function AnalyticsPanel({ mode, orders, cakes }: AnalyticsPanelProps) {
 
       {/* REVENUE & ORDER TRENDS CHART */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-8 bg-white dark:bg-[#191513] rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] p-5 sm:p-6 space-y-5 shadow-sm">
+        <div className="lg:col-span-8 min-w-0 bg-white dark:bg-[#191513] rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] p-5 sm:p-6 space-y-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-display font-bold text-lg">
@@ -346,7 +346,7 @@ export function AnalyticsPanel({ mode, orders, cakes }: AnalyticsPanelProps) {
         </div>
 
         {/* ORDER STATUS & TOP CAKES */}
-        <div className="lg:col-span-4 space-y-5">
+        <div className="lg:col-span-4 min-w-0 space-y-5">
           <div className="bg-white dark:bg-[#191513] rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] p-5 space-y-3.5 shadow-sm">
             <h3 className="font-display font-bold text-base">Order Pipeline</h3>
             <div className="space-y-2.5">

@@ -86,7 +86,7 @@ export default function AdminOrdersPage() {
         </button>
       }
     >
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 w-full min-w-0">
         {(['All', ...ORDER_STATUSES] as const).map((status) => (
           <button
             key={status}

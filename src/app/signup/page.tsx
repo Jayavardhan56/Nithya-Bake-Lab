@@ -22,7 +22,7 @@ export default function SignUpPage() {
   return (
     <div className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-12 bg-[#FBF8F3] dark:bg-[#110E0D] overflow-x-hidden">
       {/* LEFT HALF: Full-Height Animated Brand Showcase */}
-      <div className="lg:col-span-6 bg-[#130F0D] text-[#F8F3EC] p-7 sm:p-12 xl:p-16 flex flex-col justify-between relative overflow-hidden">
+      <div className="lg:col-span-6 min-w-0 bg-[#130F0D] text-[#F8F3EC] p-6 sm:p-12 xl:p-16 flex flex-col justify-between relative overflow-hidden">
         <div className="animate-aurora absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#C89236]/20 blur-3xl pointer-events-none" />
         <div className="animate-aurora-reverse absolute -bottom-28 -left-24 w-96 h-96 rounded-full bg-[#BE2E50]/20 blur-3xl pointer-events-none" />
         <div
@@ -46,9 +46,9 @@ export default function SignUpPage() {
         </div>
 
         <div className="relative z-10 my-10 lg:my-0 space-y-7 animate-slide-left">
-          <div className="flex items-center gap-5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
             <BrandLogo
-              size={116}
+              size={88}
               variant="seal"
               className="shadow-2xl animate-pulse-gold"
             />
@@ -94,7 +94,7 @@ export default function SignUpPage() {
       </div>
 
       {/* RIGHT HALF: Clean Google-Only Sign Up */}
-      <div className="lg:col-span-6 flex items-center justify-center p-6 sm:p-12 xl:p-16">
+      <div className="lg:col-span-6 min-w-0 flex items-center justify-center p-6 sm:p-12 xl:p-16">
         <div className="w-full max-w-md space-y-7 animate-slide-right">
           <div className="space-y-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/50 text-[#8B5D14] dark:text-amber-300 text-[11px] font-bold">

@@ -134,7 +134,7 @@ export function AdminShell({
         {/* Dedicated Multi-Page Admin Navigation */}
         <nav
           aria-label="Admin Studio Pages"
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"
+          className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 w-full min-w-0"
         >
           {ADMIN_NAV.map((item) => {
             const Icon = item.icon;

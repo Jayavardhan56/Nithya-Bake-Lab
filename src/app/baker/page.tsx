@@ -193,7 +193,7 @@ export default function BakerStudioPage() {
         </div>
 
         {/* TABS */}
-        <div className="flex gap-2 overflow-x-auto no-scrollbar">
+        <div className="flex gap-2 overflow-x-auto no-scrollbar w-full min-w-0">
           {(
             [
               { id: 'analytics', label: 'Kitchen Analytics', icon: BarChart3 },
@@ -231,7 +231,7 @@ export default function BakerStudioPage() {
 
         {activeTab === 'queue' && (
           <div className="space-y-4">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 w-full min-w-0">
               {(['Active', 'All', ...ORDER_STATUSES] as const).map((status) => (
                 <button
                   key={status}

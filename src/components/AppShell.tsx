@@ -250,7 +250,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isAdminRoute = pathname.startsWith('/admin');
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FBF8F3] dark:bg-[#110E0D]">
+    <div className="min-h-screen flex flex-col bg-[#FBF8F3] dark:bg-[#110E0D] overflow-x-clip">
       {/* DESKTOP TOP HEADER */}
       <header className="hidden md:block sticky top-0 z-40 backdrop-blur-xl bg-[#FBF8F3]/90 dark:bg-[#110E0D]/90 border-b border-[#E8DFD3] dark:border-[#2C2420]">
         <div className="max-w-7xl mx-auto px-6 h-18 flex items-center justify-between gap-6">
@@ -384,69 +384,75 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* MAIN CONTENT */}
-      <div className="flex-1 pb-[calc(5.2rem+env(safe-area-inset-bottom))] md:pb-12 min-w-0">
+      <div
+        className={`flex-1 md:pb-12 min-w-0 w-full ${
+          user && cartCount > 0 && pathname === '/'
+            ? 'pb-[calc(9.5rem+env(safe-area-inset-bottom))]'
+            : 'pb-[calc(5.25rem+env(safe-area-inset-bottom))]'
+        }`}
+      >
         {children}
       </div>
 
-      {/* MOBILE BOTTOM NAVIGATION BAR */}
+      {/* CONSTANT MOBILE BOTTOM NAVIGATION BAR (Pinned across User, Baker & Admin dashboards) */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#171311]/95 backdrop-blur-xl border-t border-[#E8DFD3] dark:border-[#2C2420] flex items-center justify-around px-1.5 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-50 w-full bg-white/95 dark:bg-[#171311]/95 backdrop-blur-xl border-t border-[#E8DFD3] dark:border-[#2C2420] flex items-center justify-between gap-1 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(0,0,0,0.06)]"
       >
         <Link
           href="/"
-          className={`btn-tactile flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-2xl min-w-[60px] ${
+          className={`btn-tactile flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl ${
             pathname === '/'
               ? 'bg-[#1C1613] text-[#F4D084] dark:bg-[#C89236] dark:text-[#110E0D] font-bold'
               : 'text-[#6F6259] dark:text-stone-400'
           }`}
         >
-          <Menu className="w-4 h-4" />
-          <span className="text-[10px]">Menu</span>
+          <Menu className="w-4 h-4 shrink-0" />
+          <span className="text-[10px] truncate">Menu</span>
         </Link>
 
         <Link
           href="/#offers"
           onClick={(e) => handleSectionLink(e, 'offers')}
-          className="btn-tactile flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-2xl min-w-[60px] text-[#6F6259] dark:text-stone-400"
+          className="btn-tactile flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl text-[#6F6259] dark:text-stone-400"
         >
-          <Tag className="w-4 h-4" />
-          <span className="text-[10px]">Offers</span>
+          <Tag className="w-4 h-4 shrink-0" />
+          <span className="text-[10px] truncate">Offers</span>
         </Link>
 
         <Link
           href="/#services"
           onClick={(e) => handleSectionLink(e, 'services')}
-          className="btn-tactile flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-2xl min-w-[60px] text-[#6F6259] dark:text-stone-400"
+          className="btn-tactile flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl text-[#6F6259] dark:text-stone-400"
         >
-          <Sparkles className="w-4 h-4" />
-          <span className="text-[10px]">Occasions</span>
+          <Sparkles className="w-4 h-4 shrink-0" />
+          <span className="text-[10px] truncate">Occasions</span>
         </Link>
 
         {showStaffLink && (
           <Link
             href={staffHref}
-            className={`btn-tactile flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-2xl min-w-[60px] ${
+            className={`btn-tactile flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl ${
               isAdminRoute || pathname === '/baker'
                 ? 'bg-[#BE2E50] text-white font-bold'
                 : 'text-[#B47D22] dark:text-[#E2B35B] font-semibold'
             }`}
           >
-            <StaffIcon className="w-4 h-4" />
-            <span className="text-[10px]">{role === 'admin' ? 'Admin' : 'Baker'}</span>
+            <StaffIcon className="w-4 h-4 shrink-0" />
+            <span className="text-[10px] truncate">{role === 'admin' ? 'Admin' : 'Baker'}</span>
           </Link>
         )}
 
         <Link
           href={user ? '/profile' : '/login'}
-          className={`btn-tactile flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-2xl min-w-[60px] ${
+          className={`btn-tactile flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl ${
             pathname === '/profile' || pathname === '/login' || pathname === '/signup'
               ? 'bg-[#1C1613] text-[#F4D084] dark:bg-[#C89236] dark:text-[#110E0D] font-bold'
               : 'text-[#6F6259] dark:text-stone-400'
           }`}
         >
-          {user ? <User className="w-4 h-4" /> : <LogIn className="w-4 h-4" />}
-          <span className="text-[10px]">{user ? 'Profile' : 'Login'}</span>
+          {user ? <User className="w-4 h-4 shrink-0" /> : <LogIn className="w-4 h-4 shrink-0" />}
+          <span className="text-[10px] truncate">{user ? 'Profile' : 'Login'}</span>
         </Link>
       </nav>
     </div>

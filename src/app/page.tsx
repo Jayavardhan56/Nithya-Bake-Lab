@@ -617,7 +617,7 @@ export default function HomePage() {
               )}
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 w-full md:w-auto min-w-0">
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
@@ -656,7 +656,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 w-full min-w-0">
             {categories.map((cat) => (
               <button
                 type="button"
@@ -1012,11 +1012,7 @@ export default function HomePage() {
         </section>
 
         {/* FOOTER */}
-        <footer
-          className={`pt-8 border-t border-[#E8DFD3] dark:border-[#2C2420] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#6F6259] dark:text-stone-400 ${
-            user && cartCount > 0 ? 'pb-28 md:pb-24' : 'pb-10'
-          }`}
-        >
+        <footer className="pt-8 pb-6 border-t border-[#E8DFD3] dark:border-[#2C2420] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#6F6259] dark:text-stone-400">
           <div className="flex items-center gap-3">
             <BrandLogo size={50} variant="seal" className="shadow-sm" />
             <div>
@@ -1203,25 +1199,25 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* STICKY BOTTOM CART BAR -> DEDICATED CHECKOUT PAGE */}
+      {/* SWIGGY / ZOMATO STYLE FLOATING CHECKOUT BAR (Pinned cleanly above constant mobile navbar) */}
       {user && cartCount > 0 && (
         <div
           key={cartBumpKey}
-          className="fixed bottom-[calc(4.6rem+env(safe-area-inset-bottom))] md:bottom-5 left-4 right-4 z-40 max-w-xl mx-auto animate-cart-bump"
+          className="fixed bottom-[calc(4.65rem+env(safe-area-inset-bottom))] md:bottom-5 left-3 right-3 md:left-4 md:right-4 z-40 max-w-xl mx-auto animate-cart-bump"
         >
           <Link
             href="/checkout"
-            className="btn-tactile btn-shine w-full bg-gradient-to-r from-[#1C1613] to-[#2E241E] dark:from-[#C89236] dark:to-[#E2B35B] text-[#F4D084] dark:text-[#110E0D] rounded-2xl p-3.5 sm:p-4 shadow-2xl border border-[#C89236]/40 flex items-center justify-between"
+            className="btn-tactile btn-shine w-full bg-gradient-to-r from-[#1C1613] to-[#2E241E] dark:from-[#C89236] dark:to-[#E2B35B] text-[#F4D084] dark:text-[#110E0D] rounded-2xl px-4 py-3 sm:p-4 shadow-2xl border border-[#C89236]/50 flex items-center justify-between gap-3"
           >
-            <div className="flex items-center gap-3">
-              <div className="bg-white/10 dark:bg-black/15 p-2 rounded-xl">
-                <ShoppingBag className="w-5 h-5" />
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="bg-white/15 dark:bg-black/15 p-2 rounded-xl shrink-0">
+                <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5" />
               </div>
-              <div className="text-left">
-                <p className="text-[11px] opacity-85 font-semibold">
-                  {cartCount} {cartCount === 1 ? 'item' : 'items'} in cart
+              <div className="text-left min-w-0">
+                <p className="text-[11px] opacity-90 font-semibold truncate">
+                  {cartCount} {cartCount === 1 ? 'item' : 'items'} added · Eggless
                 </p>
-                <p className="font-display font-extrabold text-base leading-tight">
+                <p className="font-display font-extrabold text-sm sm:text-base leading-tight">
                   ₹{cartTotal}
                   {discountAmount > 0 && (
                     <span className="ml-2 text-[11px] line-through opacity-60">
@@ -1231,7 +1227,7 @@ export default function HomePage() {
                 </p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 font-bold text-xs sm:text-sm bg-white/10 dark:bg-black/15 px-4 py-2 rounded-xl">
+            <span className="inline-flex items-center gap-1.5 font-extrabold text-xs sm:text-sm bg-[#C89236] text-[#110E0D] dark:bg-[#110E0D] dark:text-[#F4D084] px-3.5 py-2 rounded-xl shrink-0 shadow-sm">
               Checkout <ArrowRight className="w-4 h-4" />
             </span>
           </Link>

@@ -133,7 +133,7 @@ export default function AdminUsersPage() {
     >
       {/* Role Summary & Filter Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 w-full min-w-0">
           {(
             [
               { id: 'all', label: `All (${counts.all})` },

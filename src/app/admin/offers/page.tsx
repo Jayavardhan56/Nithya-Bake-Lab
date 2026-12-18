@@ -111,7 +111,7 @@ export default function AdminOffersPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <form
           onSubmit={createOffer}
-          className="lg:col-span-5 bg-white dark:bg-[#191513] rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] p-6 space-y-3.5 h-fit shadow-sm"
+          className="lg:col-span-5 min-w-0 bg-white dark:bg-[#191513] rounded-3xl border border-[#E8DFD3] dark:border-[#2C2420] p-6 space-y-3.5 h-fit shadow-sm"
         >
           <h2 className="font-display font-bold text-lg">Create Live Offer</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -188,7 +188,7 @@ export default function AdminOffersPage() {
           </button>
         </form>
 
-        <div className="lg:col-span-7 space-y-3">
+        <div className="lg:col-span-7 min-w-0 space-y-3">
           {loading ? (
             <div className="py-10 flex justify-center">
               <BouncingDots size="md" tone="primary" label="Loading offers..." />
