@@ -1,12 +1,3 @@
-# Nithya Bake Lab — Slice of Heaven
-
-## Credentials
-
-### Admin
-- **Email:** `admin@bakelab.com`
-- **Password:** `arunamurali@2006`
-- **Login URL:** `/login` (routes automatically to `/admin`)
-
 ### Baker
 - No hardcoded baker credentials exist in the codebase.
 - Have your baker sign up with Google on `/signup`, then open **Admin Studio → Users & Bakers** (`/admin/users`) and click **Assign Baker**. Logging in routes them automatically to `/baker`.
